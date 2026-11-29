@@ -23,12 +23,12 @@
           "x86_64-darwin": {
             "file": "Logseq-darwin-x64-2.0.1.zip",
             "kind": "darwin-zip",
-            "hash": "sha512-TGMq8NLEFUORvdFR+THBcEUOfO7O7VEJGHSm0Jtcmb3cWYEeXOfQ8XJp8mCKACq2dE6ydBgNm2dMNp6nFtmUKA=="
+            "hash": "sha256-ewNBaTOxjg/Sw2q+sGlpB3w1dsYN138/ew3O75Nl8V0="
           },
           "aarch64-darwin": {
             "file": "Logseq-darwin-arm64-2.0.1.zip",
             "kind": "darwin-zip",
-            "hash": "sha512-VPul7akd3hLImXwfj2YE/djnQ8BGVAPxYKwQKRMyo/do5SZtcum2+QxrJg5OFNhiQSmhhOIS2gceS9qBoAKhZw=="
+            "hash": "sha256-kyfz+42KZnyk9en9q3JlLJSIIyJHFd6oLjc38I4BnB8="
           }
         }
       },
@@ -49,12 +49,12 @@
           "x86_64-darwin": {
             "file": "Logseq-darwin-x64-2.0.2.zip",
             "kind": "darwin-zip",
-            "hash": "sha512-FbKSdn8e9TSu+Hme8BHxM1JDFmzdb7SWoKBelOejTtEFR1YSzYsrHK0c91yU2Bb5pBNA157HyOV3o/6aXOD+Yw=="
+            "hash": "sha256-W7DmQ6yB3Qv7RY9Pxwta2bEuXVtE9CZnn1bPJctm3Jk="
           },
           "aarch64-darwin": {
             "file": "Logseq-darwin-arm64-2.0.2.zip",
             "kind": "darwin-zip",
-            "hash": "sha512-65kZph8zFRCRMJv/Bv4qs3vcXh5Yk1xiXdapuZeinM07196jyZmIkOV5CJ1rG3bqQdNjEY1dh9y/ZNnmKiiUUA=="
+            "hash": "sha256-/9bghrpvaKR0j4DqqLOCRKnPeLBcB2ND114CMP6UQLQ="
           }
         }
       },

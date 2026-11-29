@@ -8,8 +8,13 @@
 #              prerelease = newest release of any kind, excluding the rolling "nightly"
 #              nightly    = the rolling "nightly" release (upstream replaces its files in place)
 #
-# Hashes: Linux from SHA256SUMS.txt; macOS from the release's latest-<arch>-mac.yml (sha512) when
-# upstream publishes one, otherwise computed by downloading the file and marked "verified": false.
+# Hashes: every asset's hash is the sha256 digest GitHub records when the file is uploaded.
+# "verified" means that digest also matches a checksum the Logseq team published themselves:
+#   Linux - SHA256SUMS.txt (a mismatch stops the update)
+#   macOS - latest-<arch>-mac.yml (sha512); the file is downloaded once to compare
+# Assets with no upstream checksum (Logseq OG macOS, nightly macOS) are recorded "verified": false.
+# Recorded releases are re-checked against GitHub's digests on every run, so a re-uploaded file
+# stops the update instead of going unnoticed.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -50,14 +55,21 @@ pick() {
 # Print {tag, published, assets: {<system>: {file, kind, hash[, verified]}}} for one release,
 # or nothing when it has no desktop assets (for example an Android-only release).
 # $1 = project, $2 = release JSON.
+# GitHub's sha256 digest of an asset, as hex. $1 = release JSON, $2 = file name.
+digest_hex() {
+  local digest
+  digest=$(jq -r --arg n "$2" '.assets[] | select(.name == $n) | .digest // empty' <<<"$1")
+  [[ $digest == sha256:* ]] || die "$2: GitHub reports no sha256 digest (got '$digest')"
+  echo "${digest#sha256:}"
+}
+
 release_record() {
-  local project=$1 release=$2 tag names sums assets='{}' system pfx file kind hash verified hex sha512 yml
+  local project=$1 release=$2 tag names sums assets='{}' system pfx file kind hash verified hex sums_hex sha512 yml tmp
   tag=$(jq -r .tag_name <<<"$release")
   names=$(jq -r '.assets[].name' <<<"$release")
   sums=$(curl -fsSL "$(download_url "$tag" SHA256SUMS.txt)")
   for system in "${SYSTEMS[@]}"; do
     pfx=$(prefix "$project" "$system")
-    verified=true
     if [[ $system == *-linux ]]; then
       kind=appimage
       file=$(pick "$names" "^$pfx-.*\\.AppImage$")
@@ -66,15 +78,18 @@ release_record() {
         file=$(pick "$names" "^$pfx-.*\\.zip$")
       fi
       [[ -n $file ]] || continue
-      hex=$(awk -v f="$file" '$2==f {print $1}' <<<"$sums")
-      [[ -n $hex ]] || die "$tag: $file is not listed in SHA256SUMS.txt"
-      hash=$(nix hash convert --hash-algo sha256 --to sri "$hex")
+      hex=$(digest_hex "$release" "$file")
+      sums_hex=$(awk -v f="$file" '$2==f {print $1}' <<<"$sums")
+      [[ -n $sums_hex ]] || die "$tag: $file is not listed in SHA256SUMS.txt"
+      [[ $sums_hex == "$hex" ]] || die "$tag: $file digest $hex does not match SHA256SUMS.txt ($sums_hex)"
+      verified=true
     else
       kind=darwin-zip
       file=$(pick "$names" "^$pfx-.*\\.zip$")
       [[ -n $file ]] || continue
+      hex=$(digest_hex "$release" "$file")
       # Upstream's latest-<arch>-mac.yml names files exactly as uploaded. Nightly files carry a
-      # "-alpha+nightly..." suffix that the yml omits, so those fall back to hashing the download.
+      # "-alpha+nightly..." suffix that the yml omits, so those have no upstream checksum.
       yml="latest-${pfx##*-}-mac.yml"
       sha512=
       if grep -qx "$yml" <<<"$names"; then
@@ -82,13 +97,18 @@ release_record() {
           | awk -v f="$file" '$1=="-" && $2=="url:" {cur=$3} $1=="sha512:" && cur==f {print $2; exit}')
       fi
       if [[ -n $sha512 ]]; then
-        hash="sha512-$sha512"
+        echo "$tag: downloading $file to check it against $yml" >&2
+        tmp=$(mktemp)
+        curl -fsSL -o "$tmp" "$(download_url "$tag" "$file")"
+        [[ $(sha256sum "$tmp" | cut -d' ' -f1) == "$hex" ]] || die "$tag: $file does not match GitHub's digest"
+        [[ $(nix hash file --type sha512 --base64 "$tmp") == "$sha512" ]] || die "$tag: $file does not match $yml"
+        rm -f "$tmp"
+        verified=true
       else
-        echo "$tag: no upstream checksum for $file, hashing the download" >&2
-        hash=$(nix store prefetch-file --json "$(download_url "$tag" "$file")" | jq -r .hash)
         verified=false
       fi
     fi
+    hash=$(nix hash convert --hash-algo sha256 --to sri "$hex")
     assets=$(jq --arg s "$system" --arg f "$file" --arg k "$kind" --arg h "$hash" --argjson v "$verified" \
       '.[$s] = {file: $f, kind: $k, hash: $h} + (if $v then {} else {verified: false} end)' <<<"$assets")
   done
@@ -99,11 +119,22 @@ release_record() {
 
 # Update sources.json for one project. $1 = project, $2 = GitHub repo, $3 = first version to track (or "").
 track() {
-  local project=$1 min=$3 old releases listing tags tag rel record latest prerelease nightly published base nver prev
+  local project=$1 min=$3 old releases listing tags tag rel record latest prerelease nightly published base nver
   repo=$2
   old=$(jq -c --arg p "$project" '.[$p].releases // {}' sources.json)
   releases=$old
   listing=$(api 'releases?per_page=100')
+
+  # Re-check recorded releases: a file whose digest changed since it was recorded stops the update.
+  # Releases that upstream has since deleted keep their record, so existing pins still evaluate.
+  local recorded file hash current
+  while IFS=$'\t' read -r tag file hash; do
+    [[ -n $tag ]] || continue
+    rel=$(jq --arg t "$tag" '.[] | select(.tag_name == $t)' <<<"$listing")
+    [[ -n $rel ]] || { echo "$project $tag: no longer on GitHub, keeping its record" >&2; continue; }
+    current=$(nix hash convert --hash-algo sha256 --to sri "$(digest_hex "$rel" "$file")")
+    [[ $current == "$hash" ]] || die "$project $tag: $file changed upstream (recorded $hash, now $current)"
+  done < <(jq -r 'to_entries[] | select(.value.tag != "nightly") | .key as $t | .value.assets[] | [$t, .file, .hash] | @tsv' <<<"$old")
 
   tags=$(jq -r '.[] | select((.draft | not) and .tag_name != "nightly") | .tag_name' <<<"$listing")
   while read -r tag; do
@@ -116,15 +147,15 @@ track() {
     releases=$(jq -c --arg t "$tag" --argjson r "$record" '.[$t] = $r' <<<"$releases")
   done <<<"$tags"
 
-  # Nightly: keep the recorded entry while upstream's build is unchanged, otherwise replace it.
+  # Nightly: re-recorded on every run from GitHub's current digests, so files replaced in place
+  # are picked up. This downloads nothing, since nightly files never match the mac yml.
   nightly=$(api releases/tags/nightly)
   published=$(jq -r .published_at <<<"$nightly")
   base=$(jq -r --arg p "$(prefix "$project" x86_64-linux)" \
     '[.assets[].name | capture("^" + $p + "-(?<v>[0-9]+\\.[0-9]+\\.[0-9]+)")] | first | .v' <<<"$nightly")
   [[ $base != null ]] || die "$project nightly: cannot find the base version in the x86_64 Linux asset name"
   nver="$base-unstable-${published:0:10}"
-  prev=$(jq -c --arg p "$published" '[.[] | select(.tag == "nightly" and .published == $p)] | first // empty' <<<"$old")
-  record=${prev:-$(release_record "$project" "$nightly")}
+  record=$(release_record "$project" "$nightly")
   [[ -n $record ]] || die "$project nightly: no desktop assets"
   releases=$(jq -c 'with_entries(select(.value.tag != "nightly"))' <<<"$releases")
   releases=$(jq -c --arg k "$nver" --argjson r "$record" '.[$k] = $r' <<<"$releases")
@@ -144,6 +175,4 @@ track() {
 [[ -f sources.json ]] || echo '{}' > sources.json
 track logseq logseq/logseq 2.0.1
 track og logseq/og ""
-# Drop the pre-multi-project layout if it is still present.
-jq '{logseq, og}' sources.json > sources.json.tmp && mv sources.json.tmp sources.json
 jq -r 'to_entries[] | .key as $p | .value | "\($p)\tchannels \(.channels | tostring)\treleases \(.releases | keys | join(","))"' sources.json

@@ -5,7 +5,7 @@ A Nix flake for two desktop apps from the [Logseq](https://github.com/logseq/log
 - **Logseq**: the current app, with a graph database (2.x).
 - **Logseq OG**: the previous file-based app, where notes are plain Markdown files on disk. Use this if you want file-based graphs. It's from [logseq/og](https://github.com/logseq/og).
 
-Both are built from the apps' official, unmodified release files. Linux files are checked against the `SHA256SUMS.txt` that upstream publishes. Logseq's stable and pre-release macOS files are checked against upstream's `latest-*-mac.yml`. Everything else is hashed from the download and recorded in `sources.json`, so Nix rejects any later change. See [Limitations](#limitations) for the exceptions.
+Both are built from the apps' official, unmodified release files. Each file's Nix hash is the sha256 digest GitHub records when the file is uploaded, so Nix rejects any other file. Where the Logseq team also publishes a checksum, the digest must match it: `SHA256SUMS.txt` for Linux, and `latest-*-mac.yml` for Logseq's stable and pre-release macOS files. Files with no upstream checksum are marked `"verified": false` in `sources.json` (see [Limitations](#limitations)).
 
 A GitHub Action checks both projects every 6 hours, test-builds the channel packages on all four systems, and commits any new versions. You get them on your next `nix flake update`.
 
@@ -172,7 +172,8 @@ To switch from Logseq to Logseq OG, remove one and install the other.
 ## Limitations
 
 - **Nightly builds can break briefly.** Logseq replaces its nightly files without changing the tag. For up to about 6 hours after a new nightly, fresh installs of the previous build fail with a hash mismatch. Wait for the next update and run `nix flake update logseq` again, or use the stable channel. Old nightlies can't be pinned, because upstream removes them. Stable and pre-release files never change, so they're not affected.
-- **Some macOS hashes aren't checked against upstream.** Logseq OG publishes no macOS checksums, and nightly macOS files are named differently from upstream's checksum file. For these, the flake hashes the downloaded file and records `"verified": false` in `sources.json`. The hash then only protects against later changes to the recorded file, not against a bad upload.
+- **Some macOS files have no upstream checksum.** Logseq OG publishes no macOS checksums, and nightly macOS files are named differently from upstream's checksum file. These rely on GitHub's digest alone and are recorded with `"verified": false`. GitHub's digest proves the file is the one uploaded to the release. It can't tell a bad upload from a good one.
+- **All checksums come from the same GitHub release as the files.** They protect against corrupted or swapped downloads, not against a compromised release. The update workflow commits new versions automatically, without a person reviewing them.
 - **macOS and aarch64 Linux are built in CI but not tested on real hardware by the author.** The Logseq OG aarch64 Linux package is built from a zip rather than an AppImage. It's tested on x86_64 only.
 - **The Intel Mac build uses nixpkgs 26.05.** Current nixpkgs has dropped Intel Macs, and 26.05 is the last release that supports them.
 - **Wayland warning.** Logseq prints a harmless message that Wayland "is not compatible with Vulkan". Ignore it.
@@ -190,7 +191,7 @@ To switch from Logseq to Logseq OG, remove one and install the other.
 | `build/linux-zip.nix` | Linux zip builds (Logseq OG aarch64). Runs the app in the same FHS environment appimageTools uses. |
 | `build/darwin-zip.nix` | macOS builds. Unpacks the `.app` bundle and adds a `bin/` command. |
 | `sources.json` | Every recorded release for both projects, with file names and hashes. Written only by `update.sh`. Old releases are kept. |
-| `update.sh` | Reads the GitHub releases, verifies the hashes, and updates `sources.json`. |
+| `update.sh` | Reads the GitHub releases, takes each file's hash from GitHub's digest, cross-checks it against upstream's checksums, and updates `sources.json`. Recorded releases are re-checked on every run, so a file replaced upstream stops the update. |
 | `.github/workflows/update.yml` | Runs `update.sh` every 6 hours. On a change, builds the channel packages on four runners, then commits only if all of them pass. |
 
 ### Running the workflow in a fork
@@ -199,7 +200,7 @@ Set **Settings → Actions → General → Workflow permissions** to **Read and 
 
 The workflow uses four runners: `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, and `macos-15-intel`. Public repositories get them free. For a private fork, check that these runners are available to you, or remove the ones you don't need.
 
-Run it by hand with `gh workflow run update-logseq`, or wait for the schedule.
+Run it by hand with `gh workflow run update-logseq`, or wait for the schedule. To build every package on every runner, including pinned versions, run `gh workflow run update-logseq -f build_all=true`.
 
 ### Updating locally
 
