@@ -41,88 +41,49 @@ Only Logseq's official, unmodified AppImage is used. The hash is checked against
 
 ## Usage on NixOS
 
-### Option 1: Add it as a flake input (recommended)
-
-This is the setup that keeps Logseq updated with your system. In your system flake, add the input:
+Add the flake input to your system flake:
 
 ```nix
 # flake.nix
-{
-  inputs = {
-    nixpkgs = {
-      url = "github:nixos/nixpkgs/nixos-unstable";
-    };
-    logseq = {
-      url = "github:gravesxe/logseq-flake";
-      inputs = {
-        nixpkgs = {
-          follows = "nixpkgs";
-        };
-      };
-    };
-  };
-  # ...
-}
-```
-
-Then add the package to your system or Home Manager configuration. For Home Manager:
-
-```nix
-home = {
-  packages = [
-    inputs.logseq.packages.${pkgs.stdenv.hostPlatform.system}.default
-  ];
+inputs.logseq = {
+  url = "github:gravesxe/logseq-flake";
+  inputs.nixpkgs.follows = "nixpkgs";
 };
 ```
 
-For another channel, use `.logseq-prerelease` or `.logseq-nightly` in place of `.default`.
+Then pick one:
 
-To pull in the newest Logseq release, update the input and rebuild:
-
-```fish
-nix flake update logseq
-sudo nixos-rebuild switch --flake .#<your-host>
-```
-
-### Option 2: Install system-wide (all users)
-
-This installs Logseq into `environment.systemPackages`, so every user on the machine gets it. It needs the `logseq` input from Option 1, and `inputs` must be available to your modules. Your system flake passes it in with `specialArgs` (as `flake.nix` does above) and your module takes it as an argument:
+**Home Manager (current user):**
 
 ```nix
-# system/logseq.nix (or any module you import)
-{ pkgs, inputs, ... }:
-{
-  environment = {
-    systemPackages = [
-      inputs.logseq.packages.${pkgs.stdenv.hostPlatform.system}.default
-    ];
-  };
-}
+home.packages = [
+  inputs.logseq.packages.${pkgs.stdenv.hostPlatform.system}.default
+];
 ```
 
-Make sure the file is imported by your configuration, then rebuild:
+**System-wide (all users):**
+
+```nix
+environment.systemPackages = [
+  inputs.logseq.packages.${pkgs.stdenv.hostPlatform.system}.default
+];
+```
+
+Replace `.default` with `.logseq-prerelease` or `.logseq-nightly` for another channel.
+
+To update Logseq, run `nix flake update logseq`, then rebuild:
 
 ```fish
 sudo nixos-rebuild switch --flake .#<your-host>
 ```
 
-Use `.logseq-nightly` or `.logseq-prerelease` in place of `.default` for another channel. The same update rule applies: `nix flake update logseq`, then rebuild.
-
-### Option 3: Run it without installing
+To try it without installing:
 
 ```fish
 nix run github:gravesxe/logseq-flake                    # stable
 nix run github:gravesxe/logseq-flake#logseq-prerelease  # pre-release
 nix run github:gravesxe/logseq-flake#logseq-nightly     # nightly
 ```
-
-### Option 4: Install it into your user profile
-
-```fish
-nix profile install github:gravesxe/logseq-flake
-```
-
-Add `#logseq-prerelease` or `#logseq-nightly` to the URL for another channel. Upgrade later with `nix profile upgrade --all`, or name the entry shown by `nix profile list`.
 
 ## Usage on other Linux distributions
 
