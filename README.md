@@ -4,12 +4,6 @@ A Nix flake that packages the official [Logseq](https://github.com/logseq/logseq
 
 A GitHub Action checks for a new Logseq release every day. When one appears, it updates `version.json`, builds the package to confirm it works, and commits the change to `main`. Anyone using this flake gets the new version on their next `nix flake update`. Nobody has to maintain the package by hand.
 
-## Description
-
-For the GitHub repo "About" box:
-
-> Nix flake for the official Logseq desktop app, auto-updated daily from GitHub releases.
-
 ## What's in the flake
 
 | File | Purpose |
