@@ -5,7 +5,7 @@ A Nix flake for two desktop apps from the [Logseq](https://github.com/logseq/log
 - **Logseq**: the current app, with a graph database (2.x).
 - **Logseq OG**: the previous file-based app, where notes are plain Markdown files on disk. Use this if you want file-based graphs. It's from [logseq/og](https://github.com/logseq/og).
 
-Both are built from the apps' official, unmodified release files. Each file's hash is checked against the checksum upstream publishes, so Nix rejects any other file. Two exceptions are listed under [Limitations](#limitations).
+Both are built from the apps' official, unmodified release files. Linux files are checked against the `SHA256SUMS.txt` that upstream publishes. Logseq's stable and pre-release macOS files are checked against upstream's `latest-*-mac.yml`. Everything else is hashed from the download and recorded in `sources.json`, so Nix rejects any later change. See [Limitations](#limitations) for the exceptions.
 
 A GitHub Action checks both projects every 6 hours, test-builds the channel packages on all four systems, and commits any new versions. You get them on your next `nix flake update`.
 
@@ -172,7 +172,7 @@ To switch from Logseq to Logseq OG, remove one and install the other.
 ## Limitations
 
 - **Nightly builds can break briefly.** Logseq replaces its nightly files without changing the tag. For up to about 6 hours after a new nightly, fresh installs of the previous build fail with a hash mismatch. Wait for the next update and run `nix flake update logseq` again, or use the stable channel. Old nightlies can't be pinned, because upstream removes them. Stable and pre-release files never change, so they're not affected.
-- **Some Logseq OG macOS hashes aren't checked against upstream.** Logseq OG doesn't publish checksums for its macOS builds. For those, the flake hashes the file it downloads and records `"verified": false` in `sources.json`. Logseq's own macOS builds do have upstream checksums, so they're checked.
+- **Some macOS hashes aren't checked against upstream.** Logseq OG publishes no macOS checksums, and nightly macOS files are named differently from upstream's checksum file. For these, the flake hashes the downloaded file and records `"verified": false` in `sources.json`. The hash then only protects against later changes to the recorded file, not against a bad upload.
 - **macOS and aarch64 Linux are built in CI but not tested on real hardware by the author.** The Logseq OG aarch64 Linux package is built from a zip rather than an AppImage. It's tested on x86_64 only.
 - **The Intel Mac build uses nixpkgs 26.05.** Current nixpkgs has dropped Intel Macs, and 26.05 is the last release that supports them.
 - **Wayland warning.** Logseq prints a harmless message that Wayland "is not compatible with Vulkan". Ignore it.
