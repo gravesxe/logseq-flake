@@ -1,5 +1,7 @@
 # logseq-flake
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A Nix flake that packages the official [Logseq](https://github.com/logseq/logseq) desktop app from its GitHub release AppImage, and keeps itself up to date.
 
 It offers three release channels (stable, pre-release and nightly) for both x86_64 and arm64 Linux.
@@ -126,7 +128,7 @@ nix build .#logseq   # confirm it builds
 - **The app's own updater is turned off.** Logseq's built-in updater only works for AppImages it runs directly, so this package disables it. Use Nix to update.
 - **Wayland note.** On Wayland, Logseq prints a harmless warning that `--ozone-platform=wayland` isn't compatible with Vulkan. You can ignore it.
 
-## Credits and licence
+## Licence
 
-- Logseq is developed by the [Logseq team](https://github.com/logseq/logseq) and is licensed under AGPL-3.0.
-- This flake is licensed under the same terms as the packaged software, AGPL-3.0.
+- This flake (the Nix files, update script and workflow) is licensed under the [MIT License](LICENSE).
+- Logseq itself, which this flake packages, is licensed under [AGPL-3.0](https://github.com/logseq/logseq/blob/master/LICENSE). Logseq is developed by the [Logseq team](https://github.com/logseq/logseq).
