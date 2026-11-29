@@ -1,0 +1,58 @@
+{
+  "logseq": {
+    "channels": {
+      "stable": "2.0.2",
+      "prerelease": "2.0.2",
+      "nightly": "2.0.2-unstable-2026-11-22"
+    },
+    "releases": {
+      "2.0.1": {
+        "tag": "2.0.1",
+        "published": "2026-07-13T14:10:34Z",
+        "file": "Logseq-darwin-arm64-2.0.1.zip",
+        "kind": "darwin-zip",
+        "hash": "sha256-kyfz+42KZnyk9en9q3JlLJSIIyJHFd6oLjc38I4BnB8="
+      },
+      "2.0.2": {
+        "tag": "2.0.2",
+        "published": "2026-10-07T14:18:57Z",
+        "file": "Logseq-darwin-arm64-2.0.2.zip",
+        "kind": "darwin-zip",
+        "hash": "sha256-/9bghrpvaKR0j4DqqLOCRKnPeLBcB2ND114CMP6UQLQ="
+      },
+      "2.0.2-unstable-2026-11-22": {
+        "tag": "nightly",
+        "published": "2026-11-22T15:37:44Z",
+        "file": "Logseq-darwin-arm64-2.0.2-alpha+nightly.20261122.zip",
+        "kind": "darwin-zip",
+        "hash": "sha256-Y4zv3Pjd2MJJtpuHB0Rb7Z3BxfqoqKQPd6xzbTcky4I=",
+        "verified": false
+      }
+    }
+  },
+  "og": {
+    "channels": {
+      "stable": "1.0.0",
+      "prerelease": "1.0.0",
+      "nightly": "1.0.1-unstable-2026-11-23"
+    },
+    "releases": {
+      "1.0.0": {
+        "tag": "1.0.0",
+        "published": "2026-04-15T18:15:22Z",
+        "file": "Logseq-OG-darwin-arm64-1.0.0.zip",
+        "kind": "darwin-zip",
+        "hash": "sha256-ggDQRIBP3RKO2pBUutRzjIMcUwiV1ssi75R/ZygHE9E=",
+        "verified": false
+      },
+      "1.0.1-unstable-2026-11-23": {
+        "tag": "nightly",
+        "published": "2026-11-23T08:47:13Z",
+        "file": "Logseq-OG-darwin-arm64-1.0.1-beta+nightly.20261123.zip",
+        "kind": "darwin-zip",
+        "hash": "sha256-uZUB2uIBxew+qDdY3DAcewgXJUXhayTDw/X7cJoGX9M=",
+        "verified": false
+      }
+    }
+  }
+}

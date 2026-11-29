@@ -4,7 +4,8 @@
     nixpkgs = {
       url = "github:nixos/nixpkgs/nixos-unstable";
     };
-    # Intel macOS was dropped from nixpkgs unstable; 26.05 still supports it. Used for both Macs.
+    # Intel macOS was dropped from nixpkgs unstable. 26.05 is the last release that supports it,
+    # with security fixes until the end of 2026. Used for x86_64-darwin only.
     nixpkgs-darwin = {
       url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
     };
@@ -13,7 +14,6 @@
     { nixpkgs, nixpkgs-darwin, ... }:
     let
       inherit (nixpkgs) lib;
-      sources = lib.importJSON ./sources.json;
       systems = [
         "x86_64-linux"
         "aarch64-linux"
@@ -38,11 +38,11 @@
       forSystem =
         system:
         let
-          pkgsSet = if lib.hasSuffix "-darwin" system then nixpkgs-darwin else nixpkgs;
+          # Each system has its own sources file, so systems update independently.
+          sources = lib.importJSON ./sources/${system}.json;
+          pkgsSet = if system == "x86_64-darwin" then nixpkgs-darwin else nixpkgs;
           pkgs = pkgsSet.legacyPackages.${system};
           build = project: version: pkgs.callPackage ./package.nix { inherit project version; };
-          # Whether a recorded release has a build for this system
-          hasSystem = project: version: sources.${project}.releases.${version}.assets ? ${system};
 
           packagesFor =
             project:
@@ -55,15 +55,12 @@
               byVersion = lib.mapAttrs' (
                 version: _: lib.nameValuePair "${prefix}-${attrVersion version}" version
               ) sources.${project}.releases;
-              wanted = byVersion // byChannel;
             in
-            lib.mapAttrs (_: version: build project version) (
-              lib.filterAttrs (_: version: hasSystem project version) wanted
-            );
+            lib.mapAttrs (_: version: build project version) (byVersion // byChannel);
 
           all = packagesFor "logseq" // packagesFor "og";
         in
-        all // lib.optionalAttrs (all ? logseq) { default = all.logseq; };
+        all // { default = all.logseq; };
     in
     {
       packages = lib.genAttrs systems forSystem;

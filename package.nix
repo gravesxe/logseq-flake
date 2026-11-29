@@ -14,7 +14,7 @@
 }:
 let
   system = stdenv.hostPlatform.system;
-  sources = lib.importJSON ./sources.json;
+  sources = lib.importJSON ./sources/${system}.json;
 
   projects = {
     logseq = {
@@ -34,18 +34,17 @@ let
   };
   p = projects.${project} or (throw "package.nix: unknown project '${project}'");
 
-  # Only releases that publish something for this system can be built here.
-  supported = lib.filterAttrs (_: r: r.assets ? ${system}) sources.${project}.releases;
+  # sources/<system>.json only lists releases that have a build for this system.
+  releases = sources.${project}.releases;
   release =
-    supported.${version} or (throw ''
+    releases.${version} or (throw ''
       ${p.pname}: no recorded release '${version}' for ${system}.
-      Available: ${lib.concatStringsSep ", " (lib.attrNames supported)}
+      Available: ${lib.concatStringsSep ", " (lib.attrNames releases)}
     '');
-  asset = release.assets.${system};
 
   src = fetchurl {
-    url = "https://github.com/${p.repo}/releases/download/${release.tag}/${asset.file}";
-    inherit (asset) hash;
+    url = "https://github.com/${p.repo}/releases/download/${release.tag}/${release.file}";
+    inherit (release) hash;
   };
   meta = {
     description = "${p.desktopName}, packaged from the official ${p.repo} release";
@@ -66,9 +65,9 @@ let
       ;
   };
 in
-if asset.kind == "appimage" then
+if release.kind == "appimage" then
   import ./build/appimage.nix (args // { inherit appimageTools; })
-else if asset.kind == "linux-zip" then
+else if release.kind == "linux-zip" then
   import ./build/linux-zip.nix (
     args
     // {
@@ -80,7 +79,7 @@ else if asset.kind == "linux-zip" then
         ;
     }
   )
-else if asset.kind == "darwin-zip" then
+else if release.kind == "darwin-zip" then
   import ./build/darwin-zip.nix (args // { inherit stdenv unzip; })
 else
-  throw "package.nix: unknown asset kind '${asset.kind}'"
+  throw "package.nix: unknown asset kind '${release.kind}'"

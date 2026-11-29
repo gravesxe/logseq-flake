@@ -14,27 +14,9 @@ concurrency:
   group: update-logseq
   cancel-in-progress: false
 jobs:
+  # One job per system. Each updates, builds and commits its own sources/<system>.json,
+  # so a failure on one system never blocks the others.
   update:
-    runs-on: ubuntu-latest
-    outputs:
-      changed: ${{ steps.diff.outputs.changed }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: cachix/install-nix-action@v31
-      - run: ./update.sh
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - id: diff
-        run: git diff --quiet && echo changed=false >> "$GITHUB_OUTPUT" || echo changed=true >> "$GITHUB_OUTPUT"
-      - if: steps.diff.outputs.changed == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: sources
-          path: sources.json
-
-  build:
-    needs: update
-    if: needs.update.outputs.changed == 'true' || inputs.build_all
     strategy:
       fail-fast: false
       matrix:
@@ -50,14 +32,17 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v5
-      - if: needs.update.outputs.changed == 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: sources
       - uses: cachix/install-nix-action@v31
+      - run: ./update.sh ${{ matrix.system }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - id: diff
+        run: |
+          if [[ -n "$(git status --porcelain sources)" ]]; then echo changed=true >> "$GITHUB_OUTPUT"; else echo changed=false >> "$GITHUB_OUTPUT"; fi
       # Normally only the channel packages are built, so an old release is not re-downloaded on
       # every update. With build_all, pinned versions are built too.
       - name: Build
+        if: steps.diff.outputs.changed == 'true' || inputs.build_all
         run: |
           filter='^logseq(-og)?(-prerelease|-nightly)?$'
           if [[ "${{ inputs.build_all }}" == "true" ]]; then filter='.'; fi
@@ -69,7 +54,7 @@ jobs:
       # The app can't be launched in CI. Check the bundle is intact instead: the executable
       # exists, the bin/ command is executable, and a signed bundle still verifies.
       - name: Check macOS bundles
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && (steps.diff.outputs.changed == 'true' || inputs.build_all)
         run: |
           while read -r out; do
             app=$(echo "$out"/Applications/*.app)
@@ -82,18 +67,34 @@ jobs:
               echo "$app: not signed by upstream"
             fi
           done < outs.txt
+      # Only reached if the update and the build both passed. Other systems push their own
+      # file at the same time, so rebase and retry.
+      - name: Commit
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add sources/${{ matrix.system }}.json
+          git commit -m "${{ matrix.system }}: $(jq -r '"logseq \(.logseq.channels.stable) (nightly \(.logseq.channels.nightly)), og \(.og.channels.stable) (nightly \(.og.channels.nightly))"' sources/${{ matrix.system }}.json)"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase -q && git push && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "could not push after 5 attempts" >&2
+          exit 1
 
-  commit:
-    needs: [update, build]
-    if: needs.update.outputs.changed == 'true'
+  # GitHub turns off scheduled workflows in a public repo after 60 days with no repository
+  # activity. Upstream can stay quiet that long, so add a commit if the last one is old.
+  keepalive:
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
-        with:
-          name: sources
       - run: |
-          git config user.name github-actions
-          git config user.email github-actions@users.noreply.github.com
-          git commit -am "$(jq -r '"logseq \(.logseq.channels.stable) (nightly \(.logseq.channels.nightly)), og \(.og.channels.stable) (nightly \(.og.channels.nightly))"' sources.json)"
-          git push
+          age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+          if (( age > 45 * 24 * 3600 )); then
+            git config user.name github-actions
+            git config user.email github-actions@users.noreply.github.com
+            git commit --allow-empty -m "chore: keep scheduled workflow active"
+            git pull --rebase -q && git push
+          fi
