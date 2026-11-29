@@ -1,0 +1,44 @@
+{
+  "stable": {
+    "version": "2.0.2",
+    "tag": "2.0.2",
+    "assets": {
+      "x86_64-linux": {
+        "file": "Logseq-linux-x86_64-2.0.2.AppImage",
+        "hash": "sha256-EzVyVib2y/vzsAt3Q6YDVtLX2tEjzwC7+XSpvu9VaHA="
+      },
+      "aarch64-linux": {
+        "file": "Logseq-linux-arm64-2.0.2.AppImage",
+        "hash": "sha256-Nx0cnmbmreOecbxgq01JRYyDgS8UO5Oa4mujlmNlFjQ="
+      }
+    }
+  },
+  "prerelease": {
+    "version": "2.0.2",
+    "tag": "2.0.2",
+    "assets": {
+      "x86_64-linux": {
+        "file": "Logseq-linux-x86_64-2.0.2.AppImage",
+        "hash": "sha256-EzVyVib2y/vzsAt3Q6YDVtLX2tEjzwC7+XSpvu9VaHA="
+      },
+      "aarch64-linux": {
+        "file": "Logseq-linux-arm64-2.0.2.AppImage",
+        "hash": "sha256-Nx0cnmbmreOecbxgq01JRYyDgS8UO5Oa4mujlmNlFjQ="
+      }
+    }
+  },
+  "nightly": {
+    "version": "2.0.2-unstable-2026-11-22",
+    "tag": "nightly",
+    "assets": {
+      "x86_64-linux": {
+        "file": "Logseq-linux-x86_64-2.0.2.AppImage",
+        "hash": "sha256-FyCbapimhV3OgNXapqvLVtviIDyuIxMb9WdUELaDuHI="
+      },
+      "aarch64-linux": {
+        "file": "Logseq-linux-arm64-2.0.2-alpha+nightly.20261122.AppImage",
+        "hash": "sha256-4BfWkK44wjzwW76V3SoPHb2ywQQL8558aY60ok6hx00="
+      }
+    }
+  }
+}

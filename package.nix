@@ -1,11 +1,18 @@
-{ lib, appimageTools, fetchurl }:
+{
+  lib,
+  stdenv,
+  appimageTools,
+  fetchurl,
+  channel,
+}:
 let
-  info = lib.importJSON ./version.json;
+  release = (lib.importJSON ./sources.json).${channel};
+  asset = release.assets.${stdenv.hostPlatform.system};
   pname = "logseq";
-  inherit (info) version;
+  inherit (release) version;
   src = fetchurl {
-    url = "https://github.com/logseq/logseq/releases/download/${version}/Logseq-linux-x86_64-${version}.AppImage";
-    inherit (info) hash;
+    url = "https://github.com/logseq/logseq/releases/download/${release.tag}/${asset.file}";
+    inherit (asset) hash;
   };
   contents = appimageTools.extract { inherit pname version src; };
 in
@@ -18,11 +25,11 @@ appimageTools.wrapType2 {
     cp -r ${contents}/usr/share/icons $out/share/
   '';
   meta = {
-    description = "Privacy-first, open-source platform for knowledge management and collaboration";
+    description = "Privacy-first, open-source platform for knowledge management and collaboration (${channel} channel)";
     homepage = "https://github.com/logseq/logseq";
     license = lib.licenses.agpl3Plus;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     mainProgram = "logseq";
-    platforms = [ "x86_64-linux" ];
+    platforms = builtins.attrNames release.assets;
   };
 }

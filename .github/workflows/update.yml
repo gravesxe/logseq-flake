@@ -1,22 +1,65 @@
 name: update-logseq
 on:
-  schedule: [{ cron: "0 6 * * *" }]
+  # Every 6 hours: nightly assets are replaced in place, so a stale hash breaks fresh installs.
+  schedule: [{ cron: "0 */6 * * *" }]
   workflow_dispatch: {}
 permissions:
   contents: write
+concurrency:
+  group: update-logseq
+  cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
     steps:
       - uses: actions/checkout@v5
       - uses: cachix/install-nix-action@v31
       - run: ./update.sh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: git diff --quiet || nix build .#logseq --no-link
+      - id: diff
+        run: git diff --quiet && echo changed=false >> "$GITHUB_OUTPUT" || echo changed=true >> "$GITHUB_OUTPUT"
+      - if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sources
+          path: sources.json
+
+  build:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            system: x86_64-linux
+          - runner: ubuntu-24.04-arm
+            system: aarch64-linux
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: sources
+      - uses: cachix/install-nix-action@v31
+      # Build every package this system exposes.
       - run: |
-          git diff --quiet && exit 0
+          nix eval --json .#packages.${{ matrix.system }} --apply builtins.attrNames \
+            | jq -r '.[] | ".#packages.${{ matrix.system }}.\(.)"' \
+            | xargs nix build --no-link -L
+
+  commit:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: sources
+      - run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git commit -am "logseq: $(jq -r .version version.json)"
+          git commit -am "$(jq -r '"logseq: stable \(.stable.version), prerelease \(.prerelease.version), nightly \(.nightly.version)"' sources.json)"
           git push
