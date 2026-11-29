@@ -84,7 +84,31 @@ nix flake update logseq
 sudo nixos-rebuild switch --flake .#<your-host>
 ```
 
-### Option 2: Run it without installing
+### Option 2: Install system-wide (all users)
+
+This installs Logseq into `environment.systemPackages`, so every user on the machine gets it. It needs the `logseq` input from Option 1, and `inputs` must be available to your modules. Your system flake passes it in with `specialArgs` (as `flake.nix` does above) and your module takes it as an argument:
+
+```nix
+# system/logseq.nix (or any module you import)
+{ pkgs, inputs, ... }:
+{
+  environment = {
+    systemPackages = [
+      inputs.logseq.packages.${pkgs.stdenv.hostPlatform.system}.default
+    ];
+  };
+}
+```
+
+Make sure the file is imported by your configuration, then rebuild:
+
+```fish
+sudo nixos-rebuild switch --flake .#<your-host>
+```
+
+Use `.logseq-nightly` or `.logseq-prerelease` in place of `.default` for another channel. The same update rule applies: `nix flake update logseq`, then rebuild.
+
+### Option 3: Run it without installing
 
 ```fish
 nix run github:gravesxe/logseq-flake                    # stable
@@ -92,7 +116,7 @@ nix run github:gravesxe/logseq-flake#logseq-prerelease  # pre-release
 nix run github:gravesxe/logseq-flake#logseq-nightly     # nightly
 ```
 
-### Option 3: Install it into your user profile
+### Option 4: Install it into your user profile
 
 ```fish
 nix profile install github:gravesxe/logseq-flake
