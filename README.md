@@ -16,8 +16,6 @@ A GitHub Action checks Logseq's releases every 6 hours. When anything changes, i
 
 Each package exists for `x86_64-linux` and `aarch64-linux`, as long as that release publishes an AppImage for the architecture. The packages all install a `logseq` binary and desktop entry, so install only one of them at a time.
 
-<<<<<<< HEAD
-=======
 ## What's in the flake
 
 | File | Purpose |
