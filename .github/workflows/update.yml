@@ -31,12 +31,17 @@ jobs:
     needs: update
     if: needs.update.outputs.changed == 'true'
     strategy:
+      fail-fast: false
       matrix:
         include:
           - runner: ubuntu-latest
             system: x86_64-linux
           - runner: ubuntu-24.04-arm
             system: aarch64-linux
+          - runner: macos-latest
+            system: aarch64-darwin
+          - runner: macos-15-intel
+            system: x86_64-darwin
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v5
@@ -44,10 +49,12 @@ jobs:
         with:
           name: sources
       - uses: cachix/install-nix-action@v31
-      # Build every package this system exposes.
+      # Build the channel packages for this system. Pinned versions are built on demand, so an
+      # old release is not re-downloaded on every update.
       - run: |
           nix eval --json .#packages.${{ matrix.system }} --apply builtins.attrNames \
-            | jq -r '.[] | ".#packages.${{ matrix.system }}.\(.)"' \
+            | jq -r '.[] | select(test("^logseq(-og)?(-prerelease|-nightly)?$"))' \
+            | sed 's|^|.#packages.${{ matrix.system }}.|' \
             | xargs nix build --no-link -L
 
   commit:
@@ -61,5 +68,5 @@ jobs:
       - run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git commit -am "$(jq -r '"logseq: stable \(.stable.version), prerelease \(.prerelease.version), nightly \(.nightly.version)"' sources.json)"
+          git commit -am "$(jq -r '"logseq \(.logseq.channels.stable) (nightly \(.logseq.channels.nightly)), og \(.og.channels.stable) (nightly \(.og.channels.nightly))"' sources.json)"
           git push

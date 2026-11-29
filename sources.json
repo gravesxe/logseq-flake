@@ -1,43 +1,155 @@
 {
-  "stable": {
-    "version": "2.0.2",
-    "tag": "2.0.2",
-    "assets": {
-      "x86_64-linux": {
-        "file": "Logseq-linux-x86_64-2.0.2.AppImage",
-        "hash": "sha256-EzVyVib2y/vzsAt3Q6YDVtLX2tEjzwC7+XSpvu9VaHA="
+  "logseq": {
+    "channels": {
+      "stable": "2.0.2",
+      "prerelease": "2.0.2",
+      "nightly": "2.0.2-unstable-2026-11-22"
+    },
+    "releases": {
+      "2.0.1": {
+        "tag": "2.0.1",
+        "published": "2026-07-13T14:10:34Z",
+        "assets": {
+          "x86_64-linux": {
+            "file": "Logseq-linux-x86_64-2.0.1.AppImage",
+            "kind": "appimage",
+            "hash": "sha256-Sd42cHizdnD+vbmH5WK3Xe4eGulsKL+4c4d5xCKX3Qw="
+          },
+          "aarch64-linux": {
+            "file": "Logseq-linux-arm64-2.0.1.AppImage",
+            "kind": "appimage",
+            "hash": "sha256-pwHhOh45Lk6sHR9zzfIKBP2ya9OhVTYPI0V0Hr8fZLQ="
+          },
+          "x86_64-darwin": {
+            "file": "Logseq-darwin-x64-2.0.1.zip",
+            "kind": "darwin-zip",
+            "hash": "sha512-TGMq8NLEFUORvdFR+THBcEUOfO7O7VEJGHSm0Jtcmb3cWYEeXOfQ8XJp8mCKACq2dE6ydBgNm2dMNp6nFtmUKA=="
+          },
+          "aarch64-darwin": {
+            "file": "Logseq-darwin-arm64-2.0.1.zip",
+            "kind": "darwin-zip",
+            "hash": "sha512-VPul7akd3hLImXwfj2YE/djnQ8BGVAPxYKwQKRMyo/do5SZtcum2+QxrJg5OFNhiQSmhhOIS2gceS9qBoAKhZw=="
+          }
+        }
       },
-      "aarch64-linux": {
-        "file": "Logseq-linux-arm64-2.0.2.AppImage",
-        "hash": "sha256-Nx0cnmbmreOecbxgq01JRYyDgS8UO5Oa4mujlmNlFjQ="
+      "2.0.2": {
+        "tag": "2.0.2",
+        "published": "2026-10-07T14:18:57Z",
+        "assets": {
+          "x86_64-linux": {
+            "file": "Logseq-linux-x86_64-2.0.2.AppImage",
+            "kind": "appimage",
+            "hash": "sha256-EzVyVib2y/vzsAt3Q6YDVtLX2tEjzwC7+XSpvu9VaHA="
+          },
+          "aarch64-linux": {
+            "file": "Logseq-linux-arm64-2.0.2.AppImage",
+            "kind": "appimage",
+            "hash": "sha256-Nx0cnmbmreOecbxgq01JRYyDgS8UO5Oa4mujlmNlFjQ="
+          },
+          "x86_64-darwin": {
+            "file": "Logseq-darwin-x64-2.0.2.zip",
+            "kind": "darwin-zip",
+            "hash": "sha512-FbKSdn8e9TSu+Hme8BHxM1JDFmzdb7SWoKBelOejTtEFR1YSzYsrHK0c91yU2Bb5pBNA157HyOV3o/6aXOD+Yw=="
+          },
+          "aarch64-darwin": {
+            "file": "Logseq-darwin-arm64-2.0.2.zip",
+            "kind": "darwin-zip",
+            "hash": "sha512-65kZph8zFRCRMJv/Bv4qs3vcXh5Yk1xiXdapuZeinM07196jyZmIkOV5CJ1rG3bqQdNjEY1dh9y/ZNnmKiiUUA=="
+          }
+        }
+      },
+      "2.0.2-unstable-2026-11-22": {
+        "tag": "nightly",
+        "published": "2026-11-22T15:37:44Z",
+        "assets": {
+          "x86_64-linux": {
+            "file": "Logseq-linux-x86_64-2.0.2.AppImage",
+            "kind": "appimage",
+            "hash": "sha256-FyCbapimhV3OgNXapqvLVtviIDyuIxMb9WdUELaDuHI="
+          },
+          "aarch64-linux": {
+            "file": "Logseq-linux-arm64-2.0.2-alpha+nightly.20261122.AppImage",
+            "kind": "appimage",
+            "hash": "sha256-4BfWkK44wjzwW76V3SoPHb2ywQQL8558aY60ok6hx00="
+          },
+          "x86_64-darwin": {
+            "file": "Logseq-darwin-x64-2.0.2-alpha+nightly.20261122.zip",
+            "kind": "darwin-zip",
+            "hash": "sha256-Kz/XtGpQ22p26XgXQAdeh6kNokGjILM7QeXWJxwtYzk=",
+            "verified": false
+          },
+          "aarch64-darwin": {
+            "file": "Logseq-darwin-arm64-2.0.2-alpha+nightly.20261122.zip",
+            "kind": "darwin-zip",
+            "hash": "sha256-Y4zv3Pjd2MJJtpuHB0Rb7Z3BxfqoqKQPd6xzbTcky4I=",
+            "verified": false
+          }
+        }
       }
     }
   },
-  "prerelease": {
-    "version": "2.0.2",
-    "tag": "2.0.2",
-    "assets": {
-      "x86_64-linux": {
-        "file": "Logseq-linux-x86_64-2.0.2.AppImage",
-        "hash": "sha256-EzVyVib2y/vzsAt3Q6YDVtLX2tEjzwC7+XSpvu9VaHA="
+  "og": {
+    "channels": {
+      "stable": "1.0.0",
+      "prerelease": "1.0.0",
+      "nightly": "1.0.1-unstable-2026-11-23"
+    },
+    "releases": {
+      "1.0.0": {
+        "tag": "1.0.0",
+        "published": "2026-04-15T18:15:22Z",
+        "assets": {
+          "x86_64-linux": {
+            "file": "Logseq-OG-linux-x64-1.0.0.AppImage",
+            "kind": "appimage",
+            "hash": "sha256-pr9Rp5xSOkVy1cIcv6Ezu3ZOyZCBy1bbgmFtqjD/lNE="
+          },
+          "aarch64-linux": {
+            "file": "Logseq-OG-linux-arm64-1.0.0.zip",
+            "kind": "linux-zip",
+            "hash": "sha256-EkdhJ2Q306g44bwooPKRT8UW7tySgTIyzx85Fg8K3K4="
+          },
+          "x86_64-darwin": {
+            "file": "Logseq-OG-darwin-x64-1.0.0.zip",
+            "kind": "darwin-zip",
+            "hash": "sha256-Ky7HARzWTPnBg7Gzn1f08LcByt+WOFlj2r6pElPqcSI=",
+            "verified": false
+          },
+          "aarch64-darwin": {
+            "file": "Logseq-OG-darwin-arm64-1.0.0.zip",
+            "kind": "darwin-zip",
+            "hash": "sha256-ggDQRIBP3RKO2pBUutRzjIMcUwiV1ssi75R/ZygHE9E=",
+            "verified": false
+          }
+        }
       },
-      "aarch64-linux": {
-        "file": "Logseq-linux-arm64-2.0.2.AppImage",
-        "hash": "sha256-Nx0cnmbmreOecbxgq01JRYyDgS8UO5Oa4mujlmNlFjQ="
-      }
-    }
-  },
-  "nightly": {
-    "version": "2.0.2-unstable-2026-11-22",
-    "tag": "nightly",
-    "assets": {
-      "x86_64-linux": {
-        "file": "Logseq-linux-x86_64-2.0.2.AppImage",
-        "hash": "sha256-FyCbapimhV3OgNXapqvLVtviIDyuIxMb9WdUELaDuHI="
-      },
-      "aarch64-linux": {
-        "file": "Logseq-linux-arm64-2.0.2-alpha+nightly.20261122.AppImage",
-        "hash": "sha256-4BfWkK44wjzwW76V3SoPHb2ywQQL8558aY60ok6hx00="
+      "1.0.1-unstable-2026-11-23": {
+        "tag": "nightly",
+        "published": "2026-11-23T08:47:13Z",
+        "assets": {
+          "x86_64-linux": {
+            "file": "Logseq-OG-linux-x64-1.0.1-beta+nightly.20261123.AppImage",
+            "kind": "appimage",
+            "hash": "sha256-e3Tgj6MyGdi6gyXIZfpOT16ydmpfFdDT9bH8zEjh1HI="
+          },
+          "aarch64-linux": {
+            "file": "Logseq-OG-linux-arm64-1.0.1-beta+nightly.20261123.zip",
+            "kind": "linux-zip",
+            "hash": "sha256-bvtOtRu/1xAJXED91fXnCmEOW1H8Bl7rQ/Dp+esHokk="
+          },
+          "x86_64-darwin": {
+            "file": "Logseq-OG-darwin-x64-1.0.1-beta+nightly.20261123.zip",
+            "kind": "darwin-zip",
+            "hash": "sha256-kgqhBDjzMucEiFDFW+aPIF0YJLlqLNRQTZBVUHm4QWw=",
+            "verified": false
+          },
+          "aarch64-darwin": {
+            "file": "Logseq-OG-darwin-arm64-1.0.1-beta+nightly.20261123.zip",
+            "kind": "darwin-zip",
+            "hash": "sha256-uZUB2uIBxew+qDdY3DAcewgXJUXhayTDw/X7cJoGX9M=",
+            "verified": false
+          }
+        }
       }
     }
   }

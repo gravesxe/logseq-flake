@@ -1,43 +1,61 @@
 # logseq-flake
 
-A Nix flake for the official [Logseq](https://github.com/logseq/logseq) desktop app, with stable, pre-release and nightly channels for x86_64 and arm64 Linux.
+A Nix flake for two desktop apps from the [Logseq](https://github.com/logseq/logseq) family:
 
-It uses Logseq's official, unmodified AppImage. Each file's hash is checked against the `SHA256SUMS.txt` that Logseq publishes with the release, so Nix rejects any other file.
+- **Logseq**: the current app, with a graph database (2.x).
+- **Logseq OG**: the previous file-based app, where notes are plain Markdown files on disk. Use this if you want file-based graphs. It's from [logseq/og](https://github.com/logseq/og).
 
-A GitHub Action checks Logseq's releases every 6 hours, test-builds every package on both architectures, and commits the new versions. You get them on your next `nix flake update`.
+Both are built from the apps' official, unmodified release files. Each file's hash is checked against the checksum upstream publishes, so Nix rejects any other file. Two exceptions are listed under [Limitations](#limitations).
+
+A GitHub Action checks both projects every 6 hours, test-builds the channel packages on all four systems, and commits any new versions. You get them on your next `nix flake update`.
 
 ## Quick try
 
 No install needed:
 
 ```sh
-nix run github:gravesxe/logseq-flake                    # stable
-nix run github:gravesxe/logseq-flake#logseq-prerelease  # pre-release
-nix run github:gravesxe/logseq-flake#logseq-nightly     # nightly
+nix run github:gravesxe/logseq-flake                     # Logseq, stable
+nix run github:gravesxe/logseq-flake#logseq-og           # Logseq OG, stable
 ```
 
 ## Packages
 
-| Package | Channel | What it tracks |
-| --- | --- | --- |
-| `default` / `logseq` | stable | GitHub's "latest" release. **Most people want this one.** |
-| `logseq-prerelease` | pre-release | The newest release of any kind, stable or pre-release (same as stable when nothing newer exists). Excludes nightly. |
-| `logseq-nightly` | nightly | Logseq's rolling `nightly` release, versioned like `2.0.2-unstable-2026-11-22`. |
+Supported systems: `x86_64-linux`, `aarch64-linux`, `x86_64-darwin` (Intel Mac), `aarch64-darwin` (Apple Silicon).
 
-Each package is built for `x86_64-linux` and `aarch64-linux` (Nix's name for arm64), as long as the release includes an AppImage for that architecture. All three install the same `logseq` command and desktop entry, so install only one at a time.
+**Channels** (these move as new releases appear):
+
+| Package | Tracks |
+| --- | --- |
+| `logseq` (also `default`) | Logseq's latest stable release |
+| `logseq-prerelease` | Newest Logseq release of any kind, stable or pre-release |
+| `logseq-nightly` | Logseq's rolling nightly build |
+| `logseq-og` | Logseq OG's latest stable release |
+| `logseq-og-prerelease` | Newest Logseq OG release of any kind |
+| `logseq-og-nightly` | Logseq OG's rolling nightly build |
+
+**Pinned versions**: every recorded release is also available by version, with dots replaced by underscores:
+
+- `logseq-2_0_1`, `logseq-2_0_2`
+- `logseq-og-1_0_0`
+
+Logseq has release history from 2.0.1, and Logseq OG from 1.0.0. Older Logseq 0.x releases use different file names and aren't recorded.
+
+Each package installs one command: `logseq` or `logseq-og`. The two apps can be installed together. Both register the `logseq://` link handler, so only one can be your default.
+
+Not every system gets every package. A package only exists on a system if its release includes a build for that system.
 
 ## Requirements
 
-- Linux on x86_64 or arm64.
-- Nix 2.19 or newer, with flakes enabled. Check with `nix --version`.
+- Linux (x86_64 or arm64), or macOS (Intel or Apple Silicon).
+- Nix with flakes enabled. Check with `nix --version` (2.19 or newer).
   - **NixOS:** add `nix.settings.experimental-features = [ "nix-command" "flakes" ];` to your configuration.
-  - **Other distros:** add `experimental-features = nix-command flakes` to `~/.config/nix/nix.conf`.
+  - **Other systems:** add `experimental-features = nix-command flakes` to `~/.config/nix/nix.conf`.
 
 ## Install on NixOS
 
 ### 1. Add the input
 
-In your `flake.nix`, add `logseq` alongside your other inputs, and pass `inputs` to your modules with `specialArgs`. Without `specialArgs`, the module snippets below fail with `undefined variable 'inputs'`.
+In your `flake.nix`, add `logseq` alongside your other inputs, and pass `inputs` to your modules with `specialArgs`. Without `specialArgs`, the module examples below fail with `undefined variable 'inputs'`.
 
 ```nix
 # flake.nix
@@ -63,14 +81,14 @@ If you use Home Manager as a NixOS module, also set `home-manager.extraSpecialAr
 
 ### 2. Add the package
 
-Pick **one** of these:
+Pick one. Replace `logseq` with `logseq-og` for Logseq OG, and use a channel or pinned name from the list above.
 
 ```nix
 # configuration.nix: system-wide, for all users
 { pkgs, inputs, ... }:
 {
   environment.systemPackages = [
-    inputs.logseq.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.logseq.packages.${pkgs.stdenv.hostPlatform.system}.logseq
   ];
 }
 ```
@@ -80,66 +98,85 @@ Pick **one** of these:
 { pkgs, inputs, ... }:
 {
   home.packages = [
-    inputs.logseq.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.logseq.packages.${pkgs.stdenv.hostPlatform.system}.logseq
   ];
 }
 ```
 
-For another channel, replace `.default` with `.logseq-prerelease` or `.logseq-nightly`.
-
 ### 3. Rebuild
 
-Run this from the directory with your `flake.nix`. `<your-host>` is the name under `nixosConfigurations`, which is usually your hostname.
+From the directory with your `flake.nix`:
 
 ```sh
-sudo nixos-rebuild switch --flake .#<your-host>
+sudo nixos-rebuild switch --flake .#myhost     # replace myhost with your host name
 ```
 
-If you use standalone Home Manager, run `home-manager switch --flake .#<your-user>` instead.
+For standalone Home Manager, run `home-manager switch --flake .#<your-user>` instead.
+
+## Install on macOS
+
+Install Nix with the [Determinate Systems installer](https://determinate.systems/nix-installer/), which enables flakes by default. Then install the package:
+
+```sh
+nix profile install github:gravesxe/logseq-flake#logseq
+```
+
+Logseq is then available as the `logseq` command. Add `-og` to the name for Logseq OG. The app bundle is in `~/.nix-profile/Applications/`.
 
 ## Install on other Linux distros
 
 1. Install Nix with the [official installer](https://nixos.org/download/) or the [Determinate Systems installer](https://determinate.systems/nix-installer/). Both work on Ubuntu, Fedora, Arch, Debian and most other distros.
 2. Enable flakes (see [Requirements](#requirements)).
-3. Install Logseq:
+3. Install:
 
    ```sh
-   nix profile install github:gravesxe/logseq-flake
+   nix profile install github:gravesxe/logseq-flake#logseq
    ```
 
-   Add `#logseq-prerelease` or `#logseq-nightly` to the end for another channel.
+The package includes the libraries Logseq needs, so it doesn't depend on your distro's libraries. It installs a desktop entry, so the app appears in your launcher. If it doesn't appear, log out and back in.
 
-The package includes the libraries Logseq needs, so it doesn't depend on your distro's libraries. It installs a desktop entry, so Logseq appears in your app launcher. If it doesn't appear, log out and back in. The desktop entry also registers `logseq://` links.
+## Pinning a version
+
+Pick any version from the [Pinned versions](#packages) list.
+
+From the command line:
+
+```sh
+nix run github:gravesxe/logseq-flake#logseq-og-1_0_0
+```
+
+In a NixOS or Home Manager configuration, use `.override` to choose the version:
+
+```nix
+inputs.logseq.packages.${pkgs.stdenv.hostPlatform.system}.logseq-og.override {
+  version = "1.0.0";
+}
+```
+
+An unknown version fails at build time and lists the versions available on your system.
 
 ## Updating and uninstalling
 
-**NixOS / Home Manager:**
+**NixOS / Home Manager:** run `nix flake update logseq`, then rebuild. Nothing updates on its own.
+
+**Other systems:**
 
 ```sh
-nix flake update logseq                          # fetch the newest version
-sudo nixos-rebuild switch --flake .#<your-host>  # or: home-manager switch ...
+nix profile list                  # find the entry name
+nix profile upgrade --all         # update
+nix profile remove <name>         # uninstall
 ```
 
-To uninstall, remove the package line, rebuild, and optionally remove the input.
-
-**Other distros:**
-
-```sh
-nix profile list               # find the entry name
-nix profile upgrade --all      # update
-nix profile remove <name>      # uninstall
-```
-
-To switch channels, remove the current entry, then install the other one.
-
-Nothing updates on its own. Run the update commands when you want the new version, or schedule them with a timer.
+To switch from Logseq to Logseq OG, remove one and install the other.
 
 ## Limitations
 
-- **Nightly can break briefly.** Logseq replaces the nightly files without changing the tag. For up to about 6 hours after a new nightly, until the Action catches up, fresh installs fail with a hash mismatch. Wait for the next update and run `nix flake update logseq` again, or use stable. Stable and pre-release files never change, so they're not affected.
-- **Linux only.** macOS and Windows aren't packaged.
-- **Logseq's built-in updater is off.** It only works when Logseq runs as a bare AppImage. Update with Nix instead.
+- **Nightly builds can break briefly.** Logseq replaces its nightly files without changing the tag. For up to about 6 hours after a new nightly, fresh installs of the previous build fail with a hash mismatch. Wait for the next update and run `nix flake update logseq` again, or use the stable channel. Old nightlies can't be pinned, because upstream removes them. Stable and pre-release files never change, so they're not affected.
+- **Some Logseq OG macOS hashes aren't checked against upstream.** Logseq OG doesn't publish checksums for its macOS builds. For those, the flake hashes the file it downloads and records `"verified": false` in `sources.json`. Logseq's own macOS builds do have upstream checksums, so they're checked.
+- **macOS and aarch64 Linux are built in CI but not tested on real hardware by the author.** The Logseq OG aarch64 Linux package is built from a zip rather than an AppImage. It's tested on x86_64 only.
+- **The Intel Mac build uses nixpkgs 26.05.** Current nixpkgs has dropped Intel Macs, and 26.05 is the last release that supports them.
 - **Wayland warning.** Logseq prints a harmless message that Wayland "is not compatible with Vulkan". Ignore it.
+- **Logseq's built-in updater is turned off.** It only works when Logseq runs as a bare AppImage. Update with Nix instead.
 
 ## For maintainers and forks
 
@@ -147,17 +184,20 @@ Nothing updates on its own. Run the update commands when you want the new versio
 
 | File | Purpose |
 | --- | --- |
-| `flake.nix` | Exposes the packages for each architecture. |
-| `package.nix` | Extracts the AppImage and wraps it with `appimageTools`, adding the desktop entry and icon. |
-| `sources.json` | For each channel: the version, release tag, and each architecture's file name and hash. Written only by `update.sh`. |
-| `update.sh` | Reads the three releases and their `SHA256SUMS.txt`, then rewrites `sources.json`. |
-| `.github/workflows/update.yml` | Runs `update.sh` every 6 hours (and on demand). Builds all packages on x86_64 and arm64 runners, and pushes only if both pass. |
+| `flake.nix` | Exposes the packages for each system, with channel names and version names. |
+| `package.nix` | Picks the release for the requested project and version, then uses the matching builder. |
+| `build/appimage.nix` | Linux AppImage builds (x86_64 for both apps). |
+| `build/linux-zip.nix` | Linux zip builds (Logseq OG aarch64). Runs the app in the same FHS environment appimageTools uses. |
+| `build/darwin-zip.nix` | macOS builds. Unpacks the `.app` bundle and adds a `bin/` command. |
+| `sources.json` | Every recorded release for both projects, with file names and hashes. Written only by `update.sh`. Old releases are kept. |
+| `update.sh` | Reads the GitHub releases, verifies the hashes, and updates `sources.json`. |
+| `.github/workflows/update.yml` | Runs `update.sh` every 6 hours. On a change, builds the channel packages on four runners, then commits only if all of them pass. |
 
 ### Running the workflow in a fork
 
 Set **Settings → Actions → General → Workflow permissions** to **Read and write permissions**, so the workflow can push its commit.
 
-The arm64 build uses GitHub's `ubuntu-24.04-arm` runner, which is free for public repositories. For a private fork, change it or remove that matrix entry.
+The workflow uses four runners: `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, and `macos-15-intel`. Public repositories get them free. For a private fork, check that these runners are available to you, or remove the ones you don't need.
 
 Run it by hand with `gh workflow run update-logseq`, or wait for the schedule.
 
@@ -171,4 +211,5 @@ nix build .#logseq   # confirm it builds
 ## Licence
 
 - This flake (the Nix files, update script and workflow) is licensed under the [MIT License](LICENSE).
-- Logseq itself is developed by the [Logseq team](https://github.com/logseq/logseq) and licensed under [AGPL-3.0](https://github.com/logseq/logseq/blob/master/LICENSE.md).
+- Logseq is developed by the [Logseq team](https://github.com/logseq/logseq) and licensed under [AGPL-3.0](https://github.com/logseq/logseq/blob/master/LICENSE.md).
+- Logseq OG is developed in [logseq/og](https://github.com/logseq/og), and is also AGPL-3.0.

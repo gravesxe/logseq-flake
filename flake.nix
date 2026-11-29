@@ -1,34 +1,69 @@
 {
-  description = "Logseq desktop app, auto-updated from GitHub releases";
+  description = "Logseq and Logseq OG desktop apps, auto-updated from GitHub releases";
   inputs = {
     nixpkgs = {
       url = "github:nixos/nixpkgs/nixos-unstable";
     };
+    # Intel macOS was dropped from nixpkgs unstable; 26.05 still supports it. Used for both Macs.
+    nixpkgs-darwin = {
+      url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+    };
   };
   outputs =
-    { nixpkgs, ... }:
+    { nixpkgs, nixpkgs-darwin, ... }:
     let
       inherit (nixpkgs) lib;
       sources = lib.importJSON ./sources.json;
-      # Package attribute name -> release channel in sources.json
-      channels = {
-        logseq = "stable";
-        logseq-prerelease = "prerelease";
-        logseq-nightly = "nightly";
-      };
       systems = [
         "x86_64-linux"
         "aarch64-linux"
+        "x86_64-darwin"
+        "aarch64-darwin"
       ];
-      # Only expose a channel on a system it ships an AppImage for.
+
+      # Package name prefix per project
+      prefixes = {
+        logseq = "logseq";
+        og = "logseq-og";
+      };
+      # Channel -> package name suffix
+      channelSuffixes = {
+        stable = "";
+        prerelease = "-prerelease";
+        nightly = "-nightly";
+      };
+      # "2.0.1" -> "2_0_1", "1.0.1-unstable-2026-11-23" -> "1_0_1_unstable_2026_11_23"
+      attrVersion = lib.replaceStrings [ "." "-" ] [ "_" "_" ];
+
       forSystem =
         system:
         let
-          pkgs = nixpkgs.legacyPackages.${system};
-          available = lib.filterAttrs (_: channel: sources.${channel}.assets ? ${system}) channels;
-          built = lib.mapAttrs (_: channel: pkgs.callPackage ./package.nix { inherit channel; }) available;
+          pkgsSet = if lib.hasSuffix "-darwin" system then nixpkgs-darwin else nixpkgs;
+          pkgs = pkgsSet.legacyPackages.${system};
+          build = project: version: pkgs.callPackage ./package.nix { inherit project version; };
+          # Whether a recorded release has a build for this system
+          hasSystem = project: version: sources.${project}.releases.${version}.assets ? ${system};
+
+          packagesFor =
+            project:
+            let
+              prefix = prefixes.${project};
+              channels = sources.${project}.channels;
+              byChannel = lib.mapAttrs' (
+                channel: suffix: lib.nameValuePair "${prefix}${suffix}" channels.${channel}
+              ) channelSuffixes;
+              byVersion = lib.mapAttrs' (
+                version: _: lib.nameValuePair "${prefix}-${attrVersion version}" version
+              ) sources.${project}.releases;
+              wanted = byVersion // byChannel;
+            in
+            lib.mapAttrs (_: version: build project version) (
+              lib.filterAttrs (_: version: hasSystem project version) wanted
+            );
+
+          all = packagesFor "logseq" // packagesFor "og";
         in
-        built // lib.optionalAttrs (built ? logseq) { default = built.logseq; };
+        all // lib.optionalAttrs (all ? logseq) { default = all.logseq; };
     in
     {
       packages = lib.genAttrs systems forSystem;
