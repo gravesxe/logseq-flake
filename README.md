@@ -81,7 +81,7 @@ If you use Home Manager as a NixOS module, also set `home-manager.extraSpecialAr
 
 ### 2. Add the package
 
-Pick one. Replace `logseq` with `logseq-og` for Logseq OG, and use a channel or pinned name from the list above.
+Pick one. Replace last `logseq` with `logseq-og` for Logseq OG, and use a channel or pinned name from the list above.
 
 ```nix
 # configuration.nix: system-wide, for all users
