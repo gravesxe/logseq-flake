@@ -1,9 +1,9 @@
 {
   "logseq": {
     "channels": {
-      "stable": "2.0.3",
-      "prerelease": "2.0.3",
-      "nightly": "2.0.3-unstable-2026-12-03"
+      "stable": "2.0.4",
+      "prerelease": "2.0.4",
+      "nightly": "2.0.4-unstable-2026-12-04"
     },
     "releases": {
       "2.0.1": {
@@ -27,12 +27,19 @@
         "kind": "appimage",
         "hash": "sha256-gJIQHeV0+81OSmMfEvhF5HLdMqkglA6waIBFRQ46o2o="
       },
-      "2.0.3-unstable-2026-12-03": {
-        "tag": "nightly",
-        "published": "2026-12-03T13:04:29Z",
-        "file": "Logseq-linux-arm64-2.0.3-alpha+nightly.20261203.AppImage",
+      "2.0.4": {
+        "tag": "2.0.4",
+        "published": "2026-12-04T15:04:03Z",
+        "file": "Logseq-linux-arm64-2.0.4.AppImage",
         "kind": "appimage",
-        "hash": "sha256-bIVR1pXYTRGky5XhAxsxl/TR/Q1av70+Ef4xE+lRrEQ="
+        "hash": "sha256-s+NncEujFbugwU9Eujqbb24QE4QI/ywKeTDV4VJm1i4="
+      },
+      "2.0.4-unstable-2026-12-04": {
+        "tag": "nightly",
+        "published": "2026-12-04T14:53:57Z",
+        "file": "Logseq-linux-arm64-2.0.4-alpha+nightly.20261204.AppImage",
+        "kind": "appimage",
+        "hash": "sha256-9H08xf5MvSKbTNV/kbVzjj3LA2sHtTVVdvmWJ/vYUyY="
       }
     }
   },
