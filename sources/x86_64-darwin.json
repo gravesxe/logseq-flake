@@ -3,7 +3,7 @@
     "channels": {
       "stable": "2.0.4",
       "prerelease": "2.0.4",
-      "nightly": "2.0.4-unstable-2026-12-04"
+      "nightly": "2.0.4-unstable-2026-12-05"
     },
     "releases": {
       "2.0.1": {
@@ -34,12 +34,12 @@
         "kind": "darwin-zip",
         "hash": "sha256-csPPK5f1PdYpyOa1iJjnVpEFfS4pvrR9UHzf0x4+x7Q="
       },
-      "2.0.4-unstable-2026-12-04": {
+      "2.0.4-unstable-2026-12-05": {
         "tag": "nightly",
-        "published": "2026-12-04T14:53:57Z",
-        "file": "Logseq-darwin-x64-2.0.4-alpha+nightly.20261204.zip",
+        "published": "2026-12-05T14:27:11Z",
+        "file": "Logseq-darwin-x64-2.0.4-alpha+nightly.20261205.zip",
         "kind": "darwin-zip",
-        "hash": "sha256-+H5U2xfXWNyeRK8mWz51NsGxAOFu9zQFguDogRtXoZg=",
+        "hash": "sha256-vrn9R8I4kRjS7EG1qBcb+wltgLI7Ow9KinATA/qwCIk=",
         "verified": false
       }
     }
