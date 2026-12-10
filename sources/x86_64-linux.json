@@ -3,7 +3,7 @@
     "channels": {
       "stable": "2.0.4",
       "prerelease": "2.0.4",
-      "nightly": "2.0.4-unstable-2026-12-05"
+      "nightly": "2.0.4-unstable-2026-12-09"
     },
     "releases": {
       "2.0.1": {
@@ -34,12 +34,12 @@
         "kind": "appimage",
         "hash": "sha256-PUcMK4t2W8vDYysLiAHz97KkFREoOqpDTNkqmpV0jHs="
       },
-      "2.0.4-unstable-2026-12-05": {
+      "2.0.4-unstable-2026-12-09": {
         "tag": "nightly",
-        "published": "2026-12-05T14:27:11Z",
+        "published": "2026-12-09T12:08:34Z",
         "file": "Logseq-linux-x86_64-2.0.4.AppImage",
         "kind": "appimage",
-        "hash": "sha256-ufDuuDPVADa/hg8Gc1bGH8Opfy+pKKGqThZb2PcFA+U="
+        "hash": "sha256-H7zwWgBuQV6uNvTIjUwpmu+REM+MKA0niu03m6ZI1og="
       }
     }
   },
